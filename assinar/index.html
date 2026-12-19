@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Assinar com Pix · Agendorix</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f1d3a; --teal: #3ecfb2; --blue: #4b8ef0; --off-white: #f4f7fc; --gray: #e8edf5;
+    --text: #0f1d3a; --muted: #5a6a8a; --danger: #e0405a; --ok: #1fa67a;
+    --grad: linear-gradient(135deg, var(--blue) 0%, var(--teal) 100%);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--navy); font-family: 'Plus Jakarta Sans', -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--text); padding: 24px 16px 40px; }
+  .wrap { max-width: 440px; margin: 0 auto; }
+  .brand { text-align: center; color: #fff; font-weight: 800; font-size: 20px; letter-spacing: .3px; margin: 4px 0 18px; }
+  .brand span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .card { background: #fff; border-radius: 18px; padding: 24px 20px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  h1 { font-size: 21px; margin: 0 0 6px; line-height: 1.3; }
+  .sub { color: var(--muted); font-size: 14.5px; line-height: 1.55; margin: 0 0 18px; }
+  .label { font-size: 13px; font-weight: 700; margin: 16px 0 8px; display: block; }
+  .plans { display: grid; gap: 10px; }
+  .plan { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 2px solid var(--gray); border-radius: 12px; padding: 13px 14px; cursor: pointer; min-height: 56px; }
+  .plan input { accent-color: var(--blue); width: 18px; height: 18px; margin: 0 10px 0 0; }
+  .plan .nm { font-weight: 700; font-size: 15px; display: flex; align-items: center; }
+  .plan .pr { font-weight: 800; font-size: 15px; white-space: nowrap; }
+  .plan .pr small { font-weight: 500; color: var(--muted); font-size: 12px; }
+  .plan .seats { font-weight: 500; color: var(--muted); font-size: 12.5px; }
+  .plan.sel { border-color: var(--blue); background: rgba(75,142,240,.06); }
+  input[type=text], input[type=tel] { width: 100%; border: 1.5px solid var(--gray); border-radius: 10px; padding: 13px 14px; font-size: 16px; font-family: inherit; color: var(--text); }
+  input:focus { outline: none; border-color: var(--blue); }
+  .hint { font-size: 12.5px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 12px; padding: 15px; font-family: inherit; font-size: 16px; font-weight: 800; color: #fff; background: var(--grad); cursor: pointer; margin-top: 20px; min-height: 52px; text-align: center; text-decoration: none; }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  .btn.sec { background: #fff; color: var(--navy); border: 1.5px solid var(--gray); margin-top: 10px; font-weight: 700; }
+  .err { background: rgba(224,64,90,.08); color: var(--danger); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-top: 14px; display: none; }
+  .center { text-align: center; }
+  .qr { width: 230px; height: 230px; margin: 6px auto 0; display: block; image-rendering: pixelated; }
+  .amount { font-size: 28px; font-weight: 800; margin: 4px 0 2px; }
+  .code { width: 100%; font-size: 12px; font-family: ui-monospace, Consolas, monospace; border: 1.5px dashed var(--gray); border-radius: 10px; padding: 10px; word-break: break-all; color: var(--muted); background: var(--off-white); max-height: 76px; overflow: hidden; margin-top: 14px; }
+  .steps { text-align: left; font-size: 14px; line-height: 1.6; color: var(--muted); padding-left: 20px; margin: 16px 0 0; }
+  .waiting { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: 13.5px; margin-top: 16px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--teal); animation: pulse 1.4s infinite; }
+  @keyframes pulse { 0%,100% { opacity: .25 } 50% { opacity: 1 } }
+  .big { font-size: 46px; margin-bottom: 6px; }
+  .link { background: none; border: 0; color: var(--blue); font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 14px; padding: 8px; min-height: 44px; }
+  .foot { color: rgba(255,255,255,.55); font-size: 12.5px; text-align: center; margin-top: 18px; line-height: 1.6; }
+  .foot a { color: rgba(255,255,255,.8); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><span>Agendorix</span></div>
+
+  <div class="card" id="vLoading"><p class="sub center" style="margin:0">Carregando…</p></div>
+
+  <div class="card center" id="vError" hidden>
+    <div class="big">⚠️</div>
+    <h1 id="errTitle">Link inválido</h1>
+    <p class="sub" id="errText">Peça um novo link no WhatsApp da Agendorix.</p>
+    <a class="btn" href="https://wa.me/5519971217637">Falar com a Agendorix</a>
+  </div>
+
+  <div class="card center" id="vActive" hidden>
+    <div class="big">✅</div>
+    <h1>Assinatura ativa!</h1>
+    <p class="sub" id="activeText">Está tudo certo com a sua assinatura. Pode continuar usando o app normalmente.</p>
+    <p class="sub" style="margin:0">Se o app ainda mostrar o aviso de teste, feche e abra ele de novo.</p>
+  </div>
+
+  <form class="card" id="vForm" hidden novalidate>
+    <h1>Assinar com Pix</h1>
+    <p class="sub" id="formSub"></p>
+
+    <span class="label">Plano</span>
+    <div class="plans" id="plans"></div>
+
+    <label class="label" for="name">Seu nome completo</label>
+    <input type="text" id="name" autocomplete="name" maxlength="100">
+
+    <label class="label" for="doc">CPF ou CNPJ</label>
+    <input type="tel" id="doc" inputmode="numeric" autocomplete="off" maxlength="18" placeholder="000.000.000-00">
+    <div class="hint">O banco exige pra gerar o Pix. Fica só na cobrança, não aparece pra ninguém.</div>
+
+    <div class="err" id="formErr"></div>
+    <button class="btn" id="goBtn" type="submit">Gerar Pix</button>
+    <div class="hint center" id="emailHint" style="margin-top:12px"></div>
+  </form>
+
+  <div class="card center" id="vPix" hidden>
+    <h1 id="pixTitle">Pague com Pix</h1>
+    <div class="amount" id="pixAmount"></div>
+    <p class="sub" id="pixSub" style="margin-bottom:8px"></p>
+    <img class="qr" id="pixQr" alt="QR code Pix">
+    <div class="code" id="pixCode"></div>
+    <button class="btn" id="copyBtn" type="button">Copiar código Pix</button>
+    <a class="btn sec" id="invoiceBtn" target="_blank" rel="noopener" hidden>Abrir a fatura</a>
+    <ol class="steps">
+      <li>Abra o app do seu banco e escolha <b>Pix › Pix copia e cola</b> (ou leia o QR code).</li>
+      <li>Cole o código e confirme o pagamento.</li>
+      <li>Pronto! A conta é liberada sozinha em poucos minutos.</li>
+    </ol>
+    <div class="waiting"><span class="dot"></span>Esperando o pagamento…</div>
+    <button class="link" id="changeBtn" type="button">Trocar de plano</button>
+  </div>
+
+  <div class="foot">Dúvidas? <a href="https://wa.me/5519971217637">Fale com a gente no WhatsApp</a><br>Todo mês chega um Pix novo no seu WhatsApp e e-mail. Sem fidelidade.</div>
+</div>
+
+<script>
+(function () {
+  var BACKEND_URL = 'https://agendorix-production.up.railway.app';
+  var t = new URLSearchParams(location.search).get('t') || '';
+  var $ = function (id) { return document.getElementById(id); };
+  var views = ['vLoading', 'vError', 'vActive', 'vForm', 'vPix'];
+  var show = function (v) { views.forEach(function (x) { $(x).hidden = x !== v; }); window.scrollTo(0, 0); };
+  var brl = function (n) { return 'R$ ' + Number(n).toFixed(2).replace('.', ','); };
+  var dmy = function (iso) { var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; };
+  var info = null, pollTimer = null;
+
+  function fail(title, text) { $('errTitle').textContent = title; $('errText').textContent = text; show('vError'); }
+
+  if (!/^[0-9a-f]{52}$/.test(t)) { fail('Link inválido', 'Peça um novo link no WhatsApp da Agendorix.'); return; }
+
+  function load() {
+    return fetch(BACKEND_URL + '/public/assinar/' + t).then(function (r) {
+      return r.json().then(function (j) { if (!r.ok) throw j; return j; });
+    });
+  }
+
+  function renderForm() {
+    $('formSub').textContent = 'Assinatura do ' + info.businessName + '. Pagamento mensal por Pix, sem cartão e sem fidelidade.';
+    var box = $('plans'); box.innerHTML = '';
+    var current = info.currentPlan || 'basic';
+    info.plans.forEach(function (p) {
+      var lab = document.createElement('label');
+      lab.className = 'plan' + (p.key === current ? ' sel' : '');
+      lab.innerHTML = '<span class="nm"><input type="radio" name="plan" value="' + p.key + '"' + (p.key === current ? ' checked' : '') + '><span>' + p.label + '<br><small class="seats">' + (p.seats === 1 ? '1 profissional (só você)' : 'até ' + p.seats + ' profissionais') + '</small></span></span>' +
+        '<span class="pr">' + brl(p.value) + ' <small>/mês</small></span>';
+      lab.querySelector('input').addEventListener('change', function () {
+        Array.prototype.forEach.call(box.children, function (c) { c.classList.remove('sel'); });
+        lab.classList.add('sel');
+      });
+      box.appendChild(lab);
+    });
+    if (info.name && !$('name').value) $('name').value = info.name;
+    $('emailHint').textContent = info.emailMasked ? 'O recibo vai para ' + info.emailMasked + '.' : '';
+    $('formErr').style.display = 'none';
+    show('vForm');
+  }
+
+  function renderPix(charge) {
+    $('pixTitle').textContent = 'Plano ' + charge.planLabel;
+    $('pixAmount').textContent = brl(charge.value);
+    var today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+    $('pixSub').textContent = charge.dueDate && charge.dueDate > today
+      ? 'Pode pagar agora ou até ' + dmy(charge.dueDate) + '. Seus dias de teste continuam valendo.'
+      : 'Pague agora pra liberar sua conta.';
+    if (charge.qrImage) { $('pixQr').src = 'data:image/png;base64,' + charge.qrImage; $('pixQr').hidden = false; }
+    else $('pixQr').hidden = true;
+    $('pixCode').textContent = charge.pixCode || '';
+    $('pixCode').hidden = !charge.pixCode;
+    $('copyBtn').hidden = !charge.pixCode;
+    if (charge.invoiceUrl) { $('invoiceBtn').href = charge.invoiceUrl; $('invoiceBtn').hidden = false; }
+    else $('invoiceBtn').hidden = true;
+    if (!charge.pixCode && !charge.invoiceUrl) $('pixSub').textContent = 'Gerando seu Pix… isso leva alguns segundos.';
+    show('vPix');
+    startPolling(!charge.pixCode && !charge.invoiceUrl);
+  }
+
+  function startPolling(waitingForCharge) {
+    clearInterval(pollTimer);
+    pollTimer = setInterval(function () {
+      load().then(function (j) {
+        if (j.state === 'active') { clearInterval(pollTimer); $('activeText').textContent = 'Pagamento confirmado! Obrigado por assinar o Agendorix. 💙'; show('vActive'); }
+        else if (waitingForCharge && j.charge && (j.charge.pixCode || j.charge.invoiceUrl)) { info = j; renderPix(j.charge); }
+      }).catch(function () {});
+    }, waitingForCharge ? 3000 : 6000);
+  }
+
+  function route(j) {
+    info = j;
+    if (j.state === 'active') show('vActive');
+    else if (j.state === 'pending' && j.charge) renderPix(j.charge);
+    else renderForm();
+  }
+
+  // Máscara CPF/CNPJ
+  $('doc').addEventListener('input', function (e) {
+    var d = e.target.value.replace(/\D/g, '').slice(0, 14), v;
+    if (d.length <= 11) v = d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+    else v = d.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2');
+    e.target.value = v;
+  });
+
+  $('vForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var sel = document.querySelector('input[name=plan]:checked');
+    var err = $('formErr'), btn = $('goBtn');
+    var say = function (m) { err.textContent = m; err.style.display = 'block'; };
+    err.style.display = 'none';
+    if (!sel) return say('Escolha um plano.');
+    if ($('name').value.trim().length < 3) return say('Informe seu nome completo.');
+    var doc = $('doc').value.replace(/\D/g, '');
+    if (doc.length !== 11 && doc.length !== 14) return say('Informe um CPF (11 números) ou CNPJ (14 números).');
+    btn.disabled = true; btn.textContent = 'Gerando Pix…';
+    fetch(BACKEND_URL + '/public/assinar/' + t, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan: sel.value, name: $('name').value.trim(), cpfCnpj: doc })
+    }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw j; return j; }); })
+      .then(function (j) { if (j.charge) renderPix(j.charge); else load().then(route); })
+      .catch(function (j) {
+        if (j && j.error === 'already_active') { show('vActive'); return; }
+        say((j && j.message) || 'Não foi possível gerar o Pix agora. Tente de novo em instantes.');
+      })
+      .then(function () { btn.disabled = false; btn.textContent = 'Gerar Pix'; });
+  });
+
+  $('copyBtn').addEventListener('click', function () {
+    var code = $('pixCode').textContent, b = $('copyBtn');
+    var done = function () { b.textContent = 'Copiado! ✓'; setTimeout(function () { b.textContent = 'Copiar código Pix'; }, 2500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, function () { fallback(); });
+    else fallback();
+    function fallback() { var ta = document.createElement('textarea'); ta.value = code; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (x) {} ta.remove(); }
+  });
+
+  $('changeBtn').addEventListener('click', function () { clearInterval(pollTimer); renderForm(); });
+
+  load().then(route).catch(function (j) {
+    if (j && j.error === 'invalid_token') fail('Link inválido', j.message);
+    else fail('Não deu pra carregar', (j && j.message) || 'Confira sua internet e tente de novo.');
+  });
+})();
+</script>
+</body>
+</html>
