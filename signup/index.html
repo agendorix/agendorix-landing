@@ -441,11 +441,15 @@
   .code-card { margin-top: 16px; text-align: center; background: var(--off-white); border: 1.5px solid var(--gray); border-radius: 14px; padding: 16px; }
   .code-label { font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
   .code-value { font-size: 32px; font-weight: 800; letter-spacing: 0.12em; color: var(--navy); margin: 6px 0 10px; font-variant-numeric: tabular-nums; }
-  .code-copy { background: var(--white); border: 1.5px solid var(--gray); border-radius: 10px; padding: 10px 16px; min-height: 44px; font-family: inherit; font-size: 13.5px; font-weight: 700; color: var(--navy); cursor: pointer; }
   .code-hint { font-size: 12px; color: var(--text-muted); margin-top: 10px; text-align: center; }
   .code-warn { font-size: 12.5px; color: #92400e; background: #fef3c7; border-radius: 10px; padding: 8px 10px; margin-top: 10px; text-align: left; line-height: 1.4; }
   .wa-steps { margin: 16px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.55; color: var(--text); text-align: left; }
   .wa-steps li { margin-bottom: 6px; }
+  .wa-part { margin-top: 18px; font-size: 15.5px; font-weight: 800; color: var(--navy); text-align: left; }
+  .wa-part + .wa-steps { margin-top: 8px; }
+  #waCodeBox label { margin-top: 12px; }
+  #waCodeArea .code-card { margin-top: 10px; }
+  .wa-keep { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: #e7f8ee; color: #127a3d; font-size: 13.5px; line-height: 1.45; text-align: left; }
   #waQrArea { text-align: center; margin-top: 14px; }
   #waQrImg { width: 260px; max-width: 100%; background: #fff; padding: 8px; border-radius: 10px; border: 1.5px solid var(--gray); }
   .done-box { margin-top: 16px; padding: 14px; border-radius: 12px; background: #e7f8ee; color: #127a3d; font-weight: 700; text-align: center; font-size: 14.5px; }
@@ -822,23 +826,30 @@ src="https://www.facebook.com/tr?id=960179649694618&ev=PageView&noscript=1"
 
     <!-- Celular: código de 8 caracteres (não dá pra ler um QR na própria tela) -->
     <div id="waCodeBox" class="hidden">
-      <label for="waPhone">Seu número do WhatsApp</label>
-      <input id="waPhone" type="tel" inputmode="tel" placeholder="(11) 98765-4321" autocomplete="tel" maxlength="16">
-      <button type="button" class="step-btn wa btn-full" id="waCodeBtn">Gerar código de conexão</button>
+      <!-- O código troca a cada ~45 s: a tela do WhatsApp precisa estar aberta ANTES de gerar -->
+      <div id="waPrep">
+        <div class="wa-part">1. Primeiro, deixe o WhatsApp pronto</div>
+        <ol class="wa-steps">
+          <li>Abra o <b>WhatsApp</b> e toque em <b id="waMenuName">⋮ (no iPhone, Configurações)</b></li>
+          <li>Toque em <b>Aparelhos conectados</b> → <b>Conectar aparelho</b></li>
+          <li>Toque em <b>"Conectar com número de telefone"</b> (embaixo da câmera)</li>
+        </ol>
+        <div class="wa-keep">Quando o WhatsApp pedir um código, <b>deixe essa tela aberta</b> e volte aqui.</div>
+        <div class="wa-part">2. Agora gere o código</div>
+      </div>
       <div id="waCodeArea" class="hidden">
+        <div class="wa-part">3. Volte ao WhatsApp e digite o código</div>
         <div class="code-card">
           <div class="code-label">Seu código de conexão</div>
           <div class="code-value" id="waCodeValue">····-····</div>
-          <button type="button" class="code-copy" id="waCodeCopy">Copiar código</button>
-          <div class="code-hint">O código muda sozinho a cada minuto. Use o que estiver aparecendo.</div>
-          <div class="code-warn">⚠️ <b>Não mande esse código pra ninguém</b>, nem pra Agendorix. Ele é digitado <b>dentro do seu WhatsApp</b>, no passo 3 abaixo.</div>
+          <div class="code-hint"><b>Digite letra por letra</b>, sem copiar e colar. O código muda a cada 45 segundos. <b>Se o WhatsApp recusar, volte aqui</b>: o novo já vai estar na tela.</div>
+          <div class="code-warn">⚠️ <b>Não mande esse código pra ninguém</b>, nem pra Agendorix. Ele é digitado só <b>dentro do seu WhatsApp</b>.</div>
         </div>
-        <ol class="wa-steps">
-          <li>Abra o <b>WhatsApp</b> → <b>⋮</b> (no iPhone, <b>Configurações</b>) → <b>Aparelhos conectados</b> → <b>Conectar aparelho</b></li>
-          <li>Toque em <b>"Conectar com número de telefone"</b> (embaixo da câmera)</li>
-          <li>Vai abrir uma tela do WhatsApp pedindo o código: <b>digite ali</b> o código acima. Depois volte aqui: esta tela confirma sozinha.</li>
-        </ol>
+        <div class="code-hint">Depois de digitar, volte aqui: esta tela confirma sozinha.</div>
       </div>
+      <label for="waPhone">Seu número do WhatsApp</label>
+      <input id="waPhone" type="tel" inputmode="tel" placeholder="(11) 98765-4321" autocomplete="tel" maxlength="16">
+      <button type="button" class="step-btn wa btn-full" id="waCodeBtn">Já abri, gerar meu código</button>
     </div>
 
     <!-- Computador: QR lido pelo celular -->
@@ -1360,10 +1371,32 @@ src="https://www.facebook.com/tr?id=960179649694618&ev=PageView&noscript=1"
     try { const s = await fetchWaStatus(); if (s.status === 'open') markWaConnected(); } catch (e) { /* segue */ }
   }
 
-  // Celular: gera o código e relê o vigente a cada 4 s (muda a cada ~50 s); para em 4 min
+  // Celular: gera o código e relê o vigente a cada 4 s (muda a cada ~45 s); para em 4 min
+  const CODE_BLANK = '····-····';
+  let waCodeRun = 0; // só a consulta mais recente continua
+  let waCodeStartedAt = 0;
+  if (IS_MOBILE) document.getElementById('waMenuName').textContent = IS_IOS ? 'Configurações' : '⋮ (três pontinhos)';
+  function showCodeArea(on) {
+    document.getElementById('waCodeArea').classList.toggle('hidden', !on);
+    document.getElementById('waPrep').classList.toggle('hidden', on);
+  }
+  function codeExpired() {
+    waCodeStartedAt = 0;
+    showCodeArea(false);
+    document.getElementById('waCodeBtn').textContent = 'Já abri, gerar outro código';
+    waError('O código expirou. Deixe a tela do WhatsApp aberta e gere outro.');
+  }
+  // Voltou do WhatsApp: com a página escondida o código pode ter trocado — busca o atual antes de mostrar
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !waCodeStartedAt || wiz.current !== 'waView' || wiz.waConnected) return;
+    document.getElementById('waCodeValue').textContent = CODE_BLANK;
+    pollWaCode(waCodeStartedAt, 0);
+  });
   document.getElementById('waCodeBtn').addEventListener('click', async () => {
     waError('');
     clearTimeout(waPollTimer);
+    waCodeRun++; // a consulta do código anterior não vale mais
+    waCodeStartedAt = 0;
     const btn = document.getElementById('waCodeBtn');
     const digits = waPhone.value.replace(/\D/g, '');
     if (digits.length < 10 || digits.length > 11) { waError('Informe o número do seu WhatsApp com DDD, ex: (11) 98765-4321.'); return; }
@@ -1376,38 +1409,35 @@ src="https://www.facebook.com/tr?id=960179649694618&ev=PageView&noscript=1"
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.code) throw new Error(json.message || 'Não foi possível gerar o código agora. Tente de novo em instantes.');
       document.getElementById('waCodeValue').textContent = formatCode(json.code);
-      document.getElementById('waCodeArea').classList.remove('hidden');
+      showCodeArea(true);
       btn.textContent = 'Gerar outro código';
       btn.disabled = false;
-      pollWaCode(Date.now());
+      waCodeStartedAt = Date.now();
+      pollWaCode(waCodeStartedAt);
     } catch (e) {
       waError(e.message || 'Não foi possível conectar. Verifique sua internet e tente de novo.');
-      btn.textContent = 'Gerar código de conexão';
+      btn.textContent = 'Já abri, gerar meu código';
+      waCodeStartedAt = 0;
+      showCodeArea(false);
       btn.disabled = false;
     }
   });
-  document.getElementById('waCodeCopy').addEventListener('click', async () => {
-    const btn = document.getElementById('waCodeCopy');
-    const code = document.getElementById('waCodeValue').textContent.replace('-', '');
-    try { await navigator.clipboard.writeText(code); btn.textContent = 'Copiado ✓'; } catch (e) { /* mostra na tela mesmo */ }
-    setTimeout(() => { btn.textContent = 'Copiar código'; }, 2500);
-  });
-
-  function pollWaCode(startedAt) {
-    if (Date.now() - startedAt > 4 * 60 * 1000) {
-      document.getElementById('waCodeArea').classList.add('hidden');
-      waError('O código expirou. Toque em "Gerar outro código" pra tentar de novo.');
-      return;
-    }
+  function pollWaCode(startedAt, delay = 4000) {
+    clearTimeout(waPollTimer);
+    if (Date.now() - startedAt > 4 * 60 * 1000) { codeExpired(); return; }
+    const run = ++waCodeRun;
     waPollTimer = setTimeout(async () => {
       if (wiz.current !== 'waView') return;
       try {
         const s = await fetchWaStatus('?withCode=1');
-        if (s.status === 'open') { markWaConnected(); return; }
+        if (run !== waCodeRun) return;
+        if (s.status === 'open') { waCodeStartedAt = 0; markWaConnected(); return; }
+        // Sem uso, a tentativa fecha sozinha em ~3,5 min e o código deixa de valer
+        if (s.status === 'close' && Date.now() - startedAt > 30000) { codeExpired(); return; }
         if (s.pairingCode) document.getElementById('waCodeValue').textContent = formatCode(s.pairingCode);
       } catch (e) { /* tenta de novo no próximo ciclo */ }
-      pollWaCode(startedAt);
-    }, 4000);
+      if (run === waCodeRun) pollWaCode(startedAt);
+    }, delay);
   }
 
   // Computador: QR. Confere a cada 3 s; troca o QR a cada ~20 s; para em 4 min.
