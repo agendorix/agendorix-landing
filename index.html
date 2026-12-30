@@ -524,6 +524,31 @@ color: var(--text-muted);
 
 .seg-item span { font-size: 18px; }
 
+/* TRÊS LUGARES: painel, app e página de agendamento */
+.tres { padding: 88px 48px; background: white; border-bottom: 1px solid var(--gray); }
+.tres .sec-header { margin-bottom: 48px; }
+.tres-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr) 220px; gap: 24px 44px; }
+.tres-item { display: grid; grid-template-rows: subgrid; grid-row: span 2; text-align: center; }
+.tres-tela { align-self: end; }
+.tres-tela img { display: block; width: 100%; height: auto; }
+.tres-cel { background: #0a1428; border-radius: 30px; padding: 8px; box-shadow: 0 22px 50px rgba(15,29,58,0.22); }
+.tres-cel img { border-radius: 23px; }
+.tres-pc { background: #0a1428; border-radius: 16px; padding: 10px 10px 12px; box-shadow: 0 22px 50px rgba(15,29,58,0.22); }
+.tres-pc img { border-radius: 8px; }
+.tres-item h3 { font-size: 20px; font-weight: 800; letter-spacing: -0.4px; color: var(--navy); margin-bottom: 4px; }
+.tres-quem { font-size: 14px; font-weight: 700; color: #2563c9; margin-bottom: 8px; }
+.tres-txt { font-size: 15px; line-height: 1.6; color: var(--text-muted); max-width: 440px; margin: 0 auto; }
+.tres-cta { text-align: center; margin-top: 44px; }
+.tres-nota { font-size: 13px; color: var(--text-muted); margin-top: 16px; }
+@media (max-width: 1000px) {
+.tres { padding: 64px 24px; }
+.tres-grid { grid-template-columns: minmax(0, 1fr); gap: 52px; }
+.tres-item { display: block; }
+.tres-tela { margin: 0 auto 20px; }
+.tres-cel { width: 230px; }
+.tres-pc { max-width: 560px; }
+}
+
 /* FEATURES */
 .features { padding: 96px 48px; }
 
@@ -1298,6 +1323,46 @@ src="https://www.facebook.com/tr?id=960179649694618&ev=PageView&noscript=1"
   </div>
 </div>
 
+  </div>
+</section>
+
+<section class="tres" id="tres-lugares">
+  <div class="wrap">
+    <div class="sec-header fade-up">
+      <div class="sec-tag">App, painel e página</div>
+      <h2>Uma agenda só,<br>em três lugares</h2>
+      <p class="sec-sub">O que é marcado em um aparece nos outros. Você usa o que for mais prático na hora.</p>
+    </div>
+    <div class="tres-grid">
+      <article class="tres-item fade-up">
+        <div class="tres-tela tres-cel"><img src="/img/tela-app.webp" width="560" height="1130" loading="lazy" alt="Tela inicial do app Agendorix no celular, com link de agendamento, agenda, clientes, serviços e WhatsApp conectado"></div>
+        <div>
+          <h3>App no celular</h3>
+          <p class="tres-quem">Para você, em qualquer lugar</p>
+          <p class="tres-txt">Receba aviso de cada horário marcado, crie seus serviços e cuide de tudo.</p>
+        </div>
+      </article>
+      <article class="tres-item fade-up">
+        <div class="tres-tela tres-pc"><picture><source media="(max-width: 600px)" srcset="/img/tela-painel-cel.webp" width="760" height="689"><img src="/img/tela-painel.webp" width="1400" height="834" loading="lazy" alt="Painel do Agendorix no computador: agenda do dia com os horários de três profissionais lado a lado"></picture></div>
+        <div>
+          <h3>Painel no computador</h3>
+          <p class="tres-quem">Para você, no balcão</p>
+          <p class="tres-txt">Veja o dia da equipe lado a lado, marque e remarque com um clique e acompanhe o financeiro. Abre no navegador, sem instalar nada.</p>
+        </div>
+      </article>
+      <article class="tres-item fade-up">
+        <div class="tres-tela tres-cel"><img src="/img/tela-agendamento.webp" width="560" height="1130" loading="lazy" alt="Página de agendamento vista pelo cliente, com os serviços, a duração e o preço de cada um"></div>
+        <div>
+          <h3>Página de agendamento</h3>
+          <p class="tres-quem">Para seus clientes</p>
+          <p class="tres-txt">Eles marcam sozinhos pelo seu link, 24 horas por dia, sem baixar nada.</p>
+        </div>
+      </article>
+    </div>
+    <div class="tres-cta">
+      <a href="/signup" class="btn-primary">Criar minha página grátis →</a>
+      <p class="tres-nota">Telas reais do Agendorix, com negócio e clientes de exemplo.</p>
+    </div>
   </div>
 </section>
 
