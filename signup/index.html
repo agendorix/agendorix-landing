@@ -224,6 +224,10 @@
     margin-top: 3px;
   }
 
+  .pw-sugestao { margin-top: 10px; padding: 12px 14px; border: 1px solid #b6d4fe; background: #eff6ff; border-radius: 12px; color: #0f1d3a; font-size: 14px; }
+  .pw-sugestao[hidden], .pw-sugestao button[hidden] { display: none; }
+  .pw-sugestao b { font-size: 16px; white-space: nowrap; }
+  .pw-sugestao button { display: block; width: 100%; min-height: 44px; margin-top: 10px; border: 0; border-radius: 10px; background: #2563eb; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
   .error-box {
     display: none;
     background: rgba(224,64,90,0.08);
@@ -724,7 +728,11 @@ src="https://www.facebook.com/tr?id=960179649694618&ev=PageView&noscript=1"
         <input id="password" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" required minlength="6">
         <button type="button" class="pw-toggle" id="pwToggle" aria-label="Mostrar senha">👁️</button>
       </div>
-      <div class="hint">Você vai usar esse e-mail e senha pra entrar no app do Agendorix.</div>
+      <div class="hint">Você vai usar esse e-mail e senha pra entrar no app. Evite senhas comuns, como 123456 ou seu nome com números.</div>
+      <div class="pw-sugestao" id="pwSugestao" hidden>
+        <span id="pwTexto">Sugestão de senha segura:</span> <b id="pwSugerida"></b>
+        <button type="button" id="pwUsar">Usar esta senha</button>
+      </div>
 
       <div class="cf-turnstile" id="turnstileWidget" data-sitekey="0x4AAAAAAE9AOD7z45DY4Bge" style="margin-top:18px;"></div>
 
@@ -1603,6 +1611,27 @@ src="https://www.facebook.com/tr?id=960179649694618&ev=PageView&noscript=1"
     pwToggle.textContent = showing ? '👁️' : '🙈';
   });
 
+  // Senha recusada por ser comum (weak_password): oferece uma pronta, fácil de lembrar.
+  const PW_PALAVRAS = ['lua', 'coral', 'jardim', 'pipoca', 'girassol', 'canoa', 'limao', 'nuvem', 'violao', 'farol', 'abacate', 'caneca', 'estrela', 'janela', 'pandeiro', 'mochila', 'cometa', 'sorvete', 'tucano', 'vagalume', 'bambu', 'cereja', 'montanha', 'relogio', 'pitanga', 'aquarela', 'bicicleta', 'moringa', 'serenata', 'tangerina', 'varanda', 'colibri'];
+  const pwSugestao = document.getElementById('pwSugestao');
+  function sugerirSenha() {
+    const r = crypto.getRandomValues(new Uint32Array(3));
+    const a = r[0] % PW_PALAVRAS.length;
+    const b = (a + 1 + r[1] % (PW_PALAVRAS.length - 1)) % PW_PALAVRAS.length;
+    document.getElementById('pwSugerida').textContent = `${PW_PALAVRAS[a]}-${PW_PALAVRAS[b]}-${1000 + r[2] % 9000}`;
+    document.getElementById('pwTexto').textContent = 'Sugestão de senha segura:';
+    document.getElementById('pwUsar').hidden = false;
+    pwSugestao.hidden = false;
+  }
+  document.getElementById('pwUsar').addEventListener('click', () => {
+    pwInput.value = document.getElementById('pwSugerida').textContent;
+    pwInput.type = 'text';
+    pwToggle.textContent = '🙈';
+    document.getElementById('pwUsar').hidden = true;
+    document.getElementById('pwTexto').textContent = 'Anote ou tire um print da sua senha:';
+    hideError();
+  });
+
   // Celular BR com DDD (11 dígitos, sem o 55). Mesma regra do backend
   // (normalizeSignupPhone em backend/src/routes/publicRoutes.ts) — manter em sincronia.
   const VALID_DDDS = [
@@ -1708,6 +1737,11 @@ src="https://www.facebook.com/tr?id=960179649694618&ev=PageView&noscript=1"
         let msg = json.message || 'Não foi possível criar sua conta. Tente de novo.';
         if (json.error === 'email_already_registered') {
           msg = 'Esse e-mail já tem uma conta no Agendorix. Baixe o app e faça login normalmente.';
+        }
+        if (json.error === 'weak_password') {
+          msg = 'Essa senha é muito comum e fácil de adivinhar. Use a sugestão abaixo do campo de senha ou crie outra.';
+          sugerirSenha();
+          pwSugestao.scrollIntoView({ block: 'center', behavior: 'smooth' });
         }
         showError(msg);
         submitBtn.disabled = false;
